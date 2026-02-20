@@ -1,0 +1,7 @@
+target/
+output/
+*.wasm
+*.mxsc.json
+scripts/deploy-tx.json
+scripts/setupRoom-tx.json
+scripts/deployed.json

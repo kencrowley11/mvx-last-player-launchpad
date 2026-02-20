@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Last Player Wins – Minimal UI</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; color-scheme: dark; }
+    body { margin: 0; background: #0b0c10; color: #eaf0ff; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px; display: grid; gap: 14px; }
+    .card { background: #11131a; border: 1px solid #22263a; border-radius: 14px; padding: 14px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .spacer { flex: 1; }
+    .badge { padding: 6px 10px; border-radius: 999px; background: #151a2b; border: 1px solid #252b47; font-size: 13px; }
+    .btn { cursor: pointer; border: 1px solid #2a3154; background: #161a2c; color: #eaf0ff; padding: 10px 12px; border-radius: 12px; font-weight: 700; }
+    .btn.primary { background: #2230ff22; border-color: #3b46ff; }
+    .btn.warn { background: #ffb3001a; border-color: #ffb300; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .log { height: 180px; overflow: auto; background: #0e1020; border: 1px solid #22263a; border-radius: 12px; padding: 10px; font-size: 13px; }
+    input, select { background: #0e1020; border: 1px solid #252b47; border-radius: 10px; padding: 10px; color: #eaf0ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div style="font-weight: 900; font-size: 18px;">🔥 Last Player Wins</div>
+        <div class="spacer"></div>
+        <button class="btn primary" id="btnConnect">Connect Wallet</button>
+      </div>
+
+      <div style="height: 10px"></div>
+
+      <div class="row">
+        <label class="badge">Room
+          <select id="roomId">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </label>
+        <div class="badge">Pot: <span class="mono" id="pot">—</span> EGLD</div>
+        <div class="badge">Entry: <span class="mono" id="entry">—</span> EGLD</div>
+        <div class="badge">Ends in: <span class="mono" id="timer">—</span></div>
+        <div class="badge">Last player: <span class="mono" id="last">—</span></div>
+      </div>
+
+      <div style="height: 12px"></div>
+
+      <div class="row">
+        <button class="btn" id="btnJoin">Join (Bond)</button>
+        <button class="btn warn" id="btnEnter">Enter Game</button>
+        <button class="btn primary" id="btnClaim">Claim</button>
+        <button class="btn" id="btnLeave">Leave (Withdraw Bond)</button>
+        <div class="spacer"></div>
+        <span class="badge">Status: <span class="mono" id="status">disconnected</span></span>
+      </div>
+
+      <div style="height: 12px"></div>
+      <div class="log mono" id="log"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight: 800;">Launchpad idea (next step)</div>
+      <div style="opacity:.85; margin-top:6px;">
+        In production you’d have a “Create Room” screen for the owner:
+        duration / cooldown / bond / min entry / fee bps / price step.
+        This HTML is intentionally minimal. Wire it to wallet + contract queries and you’re live.
+      </div>
+    </div>
+  </div>
+
+<script>
+  // NOTE: This is a UI mock. Replace placeholder calls with real MultiversX SDK wallet + tx logic.
+  // For real use, you will:
+  // - Read room state from getRoom(roomId)
+  // - Call joinRoom(roomId) payable bond
+  // - Call enterGame(roomId) payable entry
+  // - Call claim(roomId)
+  // - Call leaveRoom(roomId)
+
+  const CONTRACT = "erd1YOURCONTRACTADDRESSHERE";
+  const logEl = document.getElementById("log");
+  const statusEl = document.getElementById("status");
+
+  const ui = {
+    roomId: document.getElementById("roomId"),
+    pot: document.getElementById("pot"),
+    entry: document.getElementById("entry"),
+    timer: document.getElementById("timer"),
+    last: document.getElementById("last"),
+  };
+
+  function log(msg){
+    const t = new Date().toLocaleTimeString();
+    logEl.innerHTML = `[${t}] ${msg}<br>` + logEl.innerHTML;
+  }
+
+  // Mock state (replace with on-chain reads)
+  const mock = {
+    connected: false,
+    now: Math.floor(Date.now()/1000),
+    rooms: {
+      1: { pot: "0.120", entry: "0.010", end: Math.floor(Date.now()/1000) + 30, last: "erd1...abc" },
+      2: { pot: "1.450", entry: "0.013", end: Math.floor(Date.now()/1000) + 12, last: "erd1...k3n" },
+      3: { pot: "0.000", entry: "0.010", end: 0, last: "—" },
+    }
+  };
+
+  function render(){
+    const id = ui.roomId.value;
+    const r = mock.rooms[id];
+    ui.pot.textContent = r.pot;
+    ui.entry.textContent = r.entry;
+    ui.last.textContent = r.last;
+    if (!r.end) ui.timer.textContent = "—";
+    else {
+      const left = Math.max(0, r.end - Math.floor(Date.now()/1000));
+      const m = String(Math.floor(left/60)).padStart(2,'0');
+      const s = String(left%60).padStart(2,'0');
+      ui.timer.textContent = `${m}:${s}`;
+    }
+  }
+
+  // Placeholder tx calls
+  async function connect(){
+    mock.connected = true;
+    statusEl.textContent = "connected (mock)";
+    log("Connected wallet (mock). Replace with SDK provider connect.");
+    document.getElementById("btnConnect").disabled = true;
+  }
+
+  async function join(){
+    log(`joinRoom(${ui.roomId.value}) -> send bond tx (placeholder)`);
+  }
+  async function enter(){
+    log(`enterGame(${ui.roomId.value}) -> send entry tx (placeholder)`);
+  }
+  async function claim(){
+    log(`claim(${ui.roomId.value}) -> send claim tx (placeholder)`);
+  }
+  async function leave(){
+    log(`leaveRoom(${ui.roomId.value}) -> withdraw bond (placeholder)`);
+  }
+
+  document.getElementById("btnConnect").onclick = connect;
+  document.getElementById("btnJoin").onclick = join;
+  document.getElementById("btnEnter").onclick = enter;
+  document.getElementById("btnClaim").onclick = claim;
+  document.getElementById("btnLeave").onclick = leave;
+  ui.roomId.onchange = render;
+
+  setInterval(render, 500);
+  render();
+  log("UI loaded. This is a minimal mock. Wire to on-chain calls when ready.");
+</script>
+</body>
+</html>

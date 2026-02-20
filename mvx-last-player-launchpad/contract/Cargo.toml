@@ -1,0 +1,6 @@
+[workspace]
+members = [
+  "contract",
+  "contract/meta"
+]
+resolver = "2"

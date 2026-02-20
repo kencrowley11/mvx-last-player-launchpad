@@ -1,0 +1,12 @@
+﻿{
+    "cooldown_secs":  "15",
+    "jackpot_bps":  2000,
+    "house_bps":  500,
+    "round_duration_secs":  "300",
+    "bond_lock_secs":  "600",
+    "price_bps_step":  50,
+    "bond_amount":  "100000000000000000",
+    "treasury":  "addr:erd1q29dqr7u0uxhqfjlxuq0v5hrx4hqncl8l3t2k66hy576p4ewxszs74e55u",
+    "min_entry":  "10000000000000000",
+    "max_moves_per_wallet":  100
+}

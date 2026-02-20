@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Last Player</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================
+       THEMES (switchable)
+       ========================= */
+    :root{
+      --bg:#0a0d14;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.12);
+      --shadow: 0 18px 55px rgba(0,0,0,.45);
+
+      --ink: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+
+      --accent:#7ef6ff;         /* main glow */
+      --accent2:#39c9ff;        /* secondary */
+      --ringBg:#4b4f59;         /* grey ring */
+      --danger:#ff4d5a;
+      --warn:#ffb300;
+
+      --btnText:#021016;
+
+      --tileGlow: rgba(126,246,255,.22);
+      --tileGlow2: rgba(57,201,255,.12);
+    }
+
+    /* Banana theme */
+    [data-theme="banana"]{
+      --bg:#071221;
+      --card: rgba(255,255,255,.09);
+      --card2: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.14);
+
+      --accent:#ffd54d;
+      --accent2:#2e6bff;
+      --ringBg:#4b4f59;
+      --danger:#ff4d5a;
+      --warn:#ffb300;
+
+      --btnText:#231a00;
+
+      --tileGlow: rgba(255,213,77,.18);
+      --tileGlow2: rgba(46,107,255,.12);
+    }
+
+    /* MultiversX-ish purple/blue theme */
+    [data-theme="mvx"]{
+      --bg:#060714;
+      --card: rgba(255,255,255,.085);
+      --card2: rgba(255,255,255,.055);
+      --stroke: rgba(255,255,255,.13);
+
+      --accent:#9b7bff;     /* purple */
+      --accent2:#2ee6ff;    /* cyan */
+      --ringBg:#4b4f59;
+      --danger:#ff4d5a;
+      --warn:#ffb300;
+
+      --btnText:#0b0617;
+
+      --tileGlow: rgba(155,123,255,.18);
+      --tileGlow2: rgba(46,230,255,.12);
+    }
+
+    /* =========================
+       BASE LAYOUT
+       ========================= */
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Nunito, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 520px at 20% 10%, rgba(255,255,255,.08), transparent 60%),
+        radial-gradient(850px 520px at 80% 18%, rgba(255,255,255,.06), transparent 58%),
+        radial-gradient(700px 450px at 50% 90%, rgba(255,255,255,.05), transparent 60%),
+        linear-gradient(180deg, var(--bg), #000);
+      min-height:100vh;
+      padding:22px;
+    }
+
+    .wrap{ max-width:1100px; margin:0 auto; }
+    .top{
+      display:flex; gap:16px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .brand{ display:flex; gap:14px; align-items:center; }
+    .logo{
+      width:58px; height:58px;
+      border-radius:18px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 55%),
+        linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 16px 40px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.16);
+    }
+    .title h1{
+      margin:0;
+      font-family:"Press Start 2P", monospace;
+      font-size:15px;
+      letter-spacing:.5px;
+      color: rgba(255,255,255,.95);
+    }
+    .title p{
+      margin:6px 0 0 0;
+      color: var(--muted);
+      font-weight:900;
+    }
+
+    .pill{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 16px 40px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+      color: rgba(255,255,255,.90);
+      font-weight:900;
+    }
+
+    .pill select{
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.92);
+      padding:8px 10px;
+      border-radius:12px;
+      font-weight:900;
+      outline:none;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border:1px solid var(--stroke);
+      border-radius:24px;
+      box-shadow: var(--shadow);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background:
+        radial-gradient(circle at 25% 30%, var(--tileGlow), transparent 55%),
+        radial-gradient(circle at 75% 65%, var(--tileGlow2), transparent 55%);
+      transform: rotate(10deg);
+      pointer-events:none;
+    }
+
+    .card > *{ position:relative; z-index:1; }
+
+    .card h2{
+      margin:0 0 12px 0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .hint{
+      margin:0 0 12px 0;
+      color:var(--muted);
+      font-weight:800;
+      line-height:1.25rem;
+    }
+
+    label{ font-weight:900; font-size:12px; color:rgba(255,255,255,.85); display:block; margin:10px 0 6px; }
+    input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.16);
+      outline:none;
+      font-weight:900;
+      font-size:14px;
+      background: rgba(0,0,0,.30);
+      color: rgba(255,255,255,.92);
+    }
+    input:focus{
+      border-color: rgba(255,255,255,.25);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.07);
+    }
+
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width:640px){ .row{ grid-template-columns:1fr; } }
+
+    .btns{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button, a.btn{
+      border:0;
+      cursor:pointer;
+      border-radius:16px;
+      padding:12px 14px;
+      font-weight:1000;
+      letter-spacing:.2px;
+      text-decoration:none;
+      display:inline-flex; align-items:center; gap:10px;
+      box-shadow: 0 14px 28px rgba(0,0,0,.22);
+      transition: transform .06s ease, filter .15s ease;
+      user-select:none;
+    }
+    button:hover, a.btn:hover{ filter: brightness(1.05); }
+    button:active, a.btn:active{ transform: translateY(1px) scale(.995); }
+
+    .btn-primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--btnText);
+    }
+    .btn-ghost{
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .btn-danger{
+      background: linear-gradient(135deg, #ff4d5a, #ffb300);
+      color:#190307;
+    }
+
+    .status{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      font-weight:900;
+      white-space: pre-wrap;
+    }
+    .status.ok{ border-color: rgba(29,181,106,.45); background: rgba(29,181,106,.12); }
+    .status.bad{ border-color: rgba(255,77,90,.45); background: rgba(255,77,90,.12); }
+    .status.warn{ border-color: rgba(255,179,0,.45); background: rgba(255,179,0,.10); }
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width:640px){ .stats{ grid-template-columns:1fr; } }
+
+    .stat{
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.14);
+      padding:14px;
+      background: rgba(0,0,0,.22);
+    }
+    .stat small{ display:block; color:var(--muted); font-weight:900; }
+    .stat strong{ font-size:18px; font-weight:1000; display:block; margin-top:6px; word-break:break-word; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0 10px; }
+    th{ text-align:left; color:var(--muted); font-size:12px; }
+    td{
+      padding:12px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.14);
+      border-left:0; border-right:0;
+      font-weight:900;
+      color: rgba(255,255,255,.92);
+    }
+    tr td:first-child{ border-left:1px solid rgba(255,255,255,.14); border-radius:14px 0 0 14px; }
+    tr td:last-child{ border-right:1px solid rgba(255,255,255,.14); border-radius:0 14px 14px 0; }
+
+    .tiny{ font-size:12px; color:var(--muted); font-weight:800; }
+    .link{ color: rgba(255,255,255,.92); font-weight:1000; text-decoration:none; }
+    .link:hover{ text-decoration:underline; }
+
+    /* =========================
+       CIRCULAR COUNTDOWN (SVG)
+       ========================= */
+    .timerRow{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .timerBox{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+
+    .ring{
+      width:160px;
+      height:160px;
+      position:relative;
+      filter: drop-shadow(0 0 18px rgba(0,0,0,.55));
+    }
+
+    .ring svg{
+      width:160px;
+      height:160px;
+      display:block;
+    }
+
+    .ring .num{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: "Press Start 2P", monospace;
+      font-size:40px;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 10px 35px rgba(0,0,0,.55);
+      letter-spacing:1px;
+    }
+
+    .ring .sub{
+      position:absolute;
+      left:0; right:0;
+      bottom:22px;
+      text-align:center;
+      font-weight:1000;
+      color: rgba(255,255,255,.70);
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+
+    .ringPulse{
+      animation: pulse .55s infinite alternate;
+    }
+    @keyframes pulse{
+      from{ transform: scale(1); }
+      to{ transform: scale(1.03); }
+    }
+
+    .bar{
+      flex:1;
+      min-width: 200px;
+      height:14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      overflow:hidden;
+      position:relative;
+    }
+    .bar > i{
+      position:absolute; inset:0;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform-origin:left center;
+      transform: scaleX(0);
+      transition: transform .2s linear;
+    }
+
+    .metaLine{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      color: rgba(255,255,255,.88);
+      font-weight:1000;
+      font-size:12px;
+    }
+    .badge.warn{ border-color: rgba(255,179,0,.45); }
+    .badge.danger{ border-color: rgba(255,77,90,.45); }
+
+  </style>
+</head>
+
+<body data-theme="modern">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Last Player Launchpad</h1>
+          <p>devnet dashboard: timer ⏱️ • pot 💰 • last player 🏁 • claimers 🏆</p>
+        </div>
+      </div>
+
+      <div class="pill">
+        Theme:
+        <select id="themeSel" title="Theme">
+          <option value="modern">Modern Teal</option>
+          <option value="banana">Banana</option>
+          <option value="mvx">MultiversX</option>
+        </select>
+        <span>DEVNET • Dont forget to claim 😄</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>🎛️ Settings</h2>
+        <p class="hint">Tip: your mates just open the Netlify link — wallet opens in a new tab for Play/Claim.</p>
+
+        <label>Gateway base (VM values)</label>
+        <input id="gateway" value="https://devnet-gateway.multiversx.com" />
+
+        <label>API base (tx scan)</label>
+        <input id="api" value="https://devnet-api.multiversx.com" />
+
+        <label>Contract address</label>
+        <input id="sc" value="erd1qqqqqqqqqqqqqpgqzpnunshsey4fq0kladawdyf83mga2wsuxszs8lzjpv" />
+
+        <div class="row">
+          <div>
+            <label>Room ID</label>
+            <input id="room" value="1" />
+          </div>
+          <div>
+            <label>Refresh (seconds)</label>
+            <input id="refreshSec" value="5" />
+          </div>
+        </div>
+
+        <label>Play value (wei)</label>
+        <input id="playWei" value="10000000000000000" />
+
+        <div class="btns">
+          <button class="btn-primary" id="btnStart">▶ Start live refresh</button>
+          <button class="btn-ghost" id="btnStop">⏸ Stop</button>
+          <button class="btn-ghost" id="btnOnce">🔄 Refresh once</button>
+          <a class="btn btn-primary" id="btnPlay" href="#" target="_blank" rel="noopener">🎮 Play (Web Wallet)</a>
+          <a class="btn btn-danger" id="btnClaim" href="#" target="_blank" rel="noopener">🏁 Claim (Web Wallet)</a>
+        </div>
+
+        <div id="status" class="status warn">Ready. Click “Refresh once”.</div>
+
+        <div class="stats">
+          <div class="stat">
+            <small>⏱ Round timer</small>
+
+            <div class="timerRow">
+              <div class="timerBox">
+                <div class="ring" id="ringBox">
+                  <svg viewBox="0 0 120 120" aria-label="Countdown ring">
+                    <defs>
+                      <filter id="glow">
+                        <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+                        <feMerge>
+                          <feMergeNode in="coloredBlur"/>
+                          <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                      </filter>
+                      <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="var(--accent)"/>
+                        <stop offset="100%" stop-color="var(--accent2)"/>
+                      </linearGradient>
+                    </defs>
+
+                    <!-- ring background -->
+                    <circle cx="60" cy="60" r="48"
+                      stroke="var(--ringBg)" stroke-width="10"
+                      fill="transparent" opacity="0.85" />
+
+                    <!-- progress ring -->
+                    <circle id="ringProgress"
+                      cx="60" cy="60" r="48"
+                      stroke="url(#grad)" stroke-width="10"
+                      stroke-linecap="round"
+                      fill="transparent"
+                      filter="url(#glow)"
+                      transform="rotate(-90 60 60)"
+                      stroke-dasharray="301.5929"
+                      stroke-dashoffset="301.5929" />
+
+                    <!-- subtle sweep highlight -->
+                    <path id="sweep"
+                      d="M60 12 A48 48 0 0 1 92 24"
+                      stroke="rgba(255,255,255,.25)"
+                      stroke-width="10"
+                      stroke-linecap="round"
+                      fill="none"
+                      opacity="0.35"
+                      filter="url(#glow)"
+                      transform="rotate(-90 60 60)" />
+                  </svg>
+                  <div class="num" id="bigNum">—</div>
+                  <div class="sub" id="mmss">—</div>
+                </div>
+              </div>
+
+              <div class="bar" title="Round progress">
+                <i id="barFill"></i>
+              </div>
+            </div>
+
+            <div class="metaLine">
+              <div class="tiny">end_ts: <span class="mono" id="endTs">—</span></div>
+              <div id="dangerBadge" class="badge" style="display:none;">⚠️ LAST 10s</div>
+            </div>
+
+          </div>
+
+          <div class="stat">
+            <small>💰 Pot</small>
+            <strong><span id="pot">—</span></strong>
+            <div class="tiny">wei (1 EGLD = 1e18)</div>
+          </div>
+
+          <div class="stat">
+            <small>🏁 Last player</small>
+            <strong class="mono" id="lastPlayer">—</strong>
+          </div>
+
+          <div class="stat">
+            <small>🎟️ Min entry</small>
+            <strong class="mono" id="minEntry">—</strong>
+          </div>
+        </div>
+
+        <p class="tiny" style="margin-top:12px;">
+          Reads view endpoints (getEndTs/getPot/getLastPlayer/getMinEntry) via VM values,
+          and scans claimers by looking at recent contract transactions for <span class="mono">claim</span>.
+        </p>
+
+        <p class="tiny">
+          🔎 Explorer:
+          <a class="link" id="explorerSc" href="#" target="_blank" rel="noopener">Contract page</a>
+          •
+          <a class="link" id="explorerTxs" href="#" target="_blank" rel="noopener">Transactions</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Claimed wallets</h2>
+        <p class="hint">Recent <b>claim</b> calls (sender + time + tx link). Click refresh if empty.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Claimer</th>
+              <th>Tx</th>
+            </tr>
+          </thead>
+          <tbody id="claimsBody">
+            <tr>
+              <td colspan="3" class="tiny">No data yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    themeSel: $("themeSel"),
+    gateway: $("gateway"),
+    api: $("api"),
+    sc: $("sc"),
+    room: $("room"),
+    refreshSec: $("refreshSec"),
+    playWei: $("playWei"),
+    status: $("status"),
+    endTs: $("endTs"),
+    pot: $("pot"),
+    lastPlayer: $("lastPlayer"),
+    minEntry: $("minEntry"),
+    claimsBody: $("claimsBody"),
+    explorerSc: $("explorerSc"),
+    explorerTxs: $("explorerTxs"),
+    btnStart: $("btnStart"),
+    btnStop: $("btnStop"),
+    btnOnce: $("btnOnce"),
+    btnPlay: $("btnPlay"),
+    btnClaim: $("btnClaim"),
+
+    // timer
+    ringProgress: $("ringProgress"),
+    bigNum: $("bigNum"),
+    mmss: $("mmss"),
+    barFill: $("barFill"),
+    ringBox: $("ringBox"),
+    dangerBadge: $("dangerBadge"),
+  };
+
+  const CIRC = 2 * Math.PI * 48; // r=48 => 301.592...
+  let timer = null;
+
+  // progress estimate only (until you store duration on-chain later)
+  let approxRoundLen = 300;
+  let lastEndTs = null;
+
+  function setStatus(kind, msg){
+    els.status.className = "status " + kind;
+    els.status.textContent = msg;
+  }
+
+  function roomIdHex(){
+    const n = BigInt(els.room.value.trim());
+    let h = n.toString(16);
+    if (h.length % 2) h = "0" + h;
+    return h;
+  }
+
+  async function vmQuery(endpoint, argsHexArray){
+    const url = els.gateway.value.replace(/\/+$/,"") + "/vm-values/query";
+    const body = { scAddress: els.sc.value.trim(), funcName: endpoint, args: argsHexArray };
+
+    const res = await fetch(url, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    });
+
+    const json = await res.json().catch(() => ({}));
+    const topCode = json?.code;
+    const topError = json?.error;
+    if (topCode && topCode !== "successful") {
+      throw new Error(`VM not successful\ncode=${topCode}\nerror=${topError || "(none)"}`);
+    }
+
+    const dataNode = json?.data?.data || {};
+    const rd = dataNode.ReturnData || dataNode.returnData;
+    const rc = dataNode.ReturnCode;
+    const rm = dataNode.ReturnMessage;
+
+    if (typeof rc === "number" && rc !== 0) {
+      throw new Error(`VM ReturnCode=${rc}\nReturnMessage=${rm || "(no message)"}`);
+    }
+    if(!rd || !Array.isArray(rd) || rd.length === 0){
+      throw new Error(`VM returned no ReturnData\nReturnMessage=${rm || "(no message)"}`);
+    }
+    return rd[0];
+  }
+
+  function b64ToBytes(b64){
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function bytesToBigIntBE(bytes){
+    let hex = "";
+    for(const b of bytes) hex += b.toString(16).padStart(2,"0");
+    if(hex === "") return 0n;
+    return BigInt("0x" + hex);
+  }
+
+  function bytesToHex(bytes){
+    let hex = "";
+    for(const b of bytes) hex += b.toString(16).padStart(2,"0");
+    return hex;
+  }
+
+  function addrDisplayFromReturnData(b64){
+    const bytes = b64ToBytes(b64);
+    const hex = bytesToHex(bytes);
+    return hex.length ? hex : "—";
+  }
+
+  function fmtMMSS(total){
+    const left = Math.max(0, total|0);
+    const m = Math.floor(left/60);
+    const s = left % 60;
+    return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  }
+
+  function setRing(leftSeconds, ratio01){
+    // center number: show seconds if under 60, else minutes
+    const left = Math.max(0, leftSeconds|0);
+    els.bigNum.textContent = left >= 60 ? String(Math.ceil(left/60)) : String(left);
+    els.mmss.textContent = fmtMMSS(left);
+
+    // ring progress
+    const pct = Math.max(0, Math.min(1, ratio01));
+    const offset = CIRC * (1 - pct);
+    els.ringProgress.setAttribute("stroke-dasharray", CIRC.toFixed(4));
+    els.ringProgress.setAttribute("stroke-dashoffset", offset.toFixed(4));
+
+    // bar progress
+    els.barFill.style.transform = `scaleX(${pct})`;
+
+    // danger styling
+    if (left > 0 && left <= 10){
+      els.dangerBadge.style.display = "inline-flex";
+      els.dangerBadge.className = "badge danger";
+      els.ringBox.classList.add("ringPulse");
+      // switch gradient feel by toggling CSS vars on the fly:
+      document.documentElement.style.setProperty("--accent2", getComputedStyle(document.body).getPropertyValue("--warn") || "#ffb300");
+      document.documentElement.style.setProperty("--accent", getComputedStyle(document.body).getPropertyValue("--danger") || "#ff4d5a");
+    } else {
+      els.dangerBadge.style.display = "none";
+      els.ringBox.classList.remove("ringPulse");
+      // restore theme defaults (re-apply theme)
+      applyTheme(document.body.getAttribute("data-theme") || "modern", true);
+    }
+  }
+
+  function applyTheme(name, silent=false){
+    document.body.setAttribute("data-theme", name);
+
+    // restore theme core accent vars (in case danger changed them)
+    const root = getComputedStyle(document.body);
+    // nothing needed here; CSS handles defaults via [data-theme]
+    // but we force a reflow of accent vars by briefly re-setting them:
+    const a = root.getPropertyValue("--accent").trim();
+    const a2 = root.getPropertyValue("--accent2").trim();
+    if (a) document.documentElement.style.setProperty("--accent", a);
+    if (a2) document.documentElement.style.setProperty("--accent2", a2);
+
+    if (!silent){
+      localStorage.setItem("lp_theme", name);
+    }
+  }
+
+  async function refreshAll(){
+    try{
+      setStatus("warn", "Refreshing…");
+
+      const sc = els.sc.value.trim();
+      const apiBase = els.api.value.replace(/\/+$/,"");
+      const roomHex = roomIdHex();
+
+      els.explorerSc.href = `https://devnet-explorer.multiversx.com/accounts/${sc}`;
+      els.explorerTxs.href = `https://devnet-explorer.multiversx.com/accounts/${sc}#transactions`;
+
+      // Wallet links (keep stable)
+      const playData = "play@" + roomHex;
+      const claimData = "claim@" + roomHex;
+      const playValue = els.playWei.value.trim();
+
+      const walletHook = "https://devnet-wallet.multiversx.com/hook/transaction";
+      const GAS = 12000000;
+      const callbackUrl = encodeURIComponent(window.location.href);
+
+      els.btnPlay.href =
+        `${walletHook}?receiver=${encodeURIComponent(sc)}&value=${encodeURIComponent(playValue)}&gasLimit=${GAS}` +
+        `&data=${encodeURIComponent(playData)}&chainID=D&callbackUrl=${callbackUrl}`;
+
+      els.btnClaim.href =
+        `${walletHook}?receiver=${encodeURIComponent(sc)}&value=0&gasLimit=${GAS}` +
+        `&data=${encodeURIComponent(claimData)}&chainID=D&callbackUrl=${callbackUrl}`;
+
+      // Views
+      const endTsB64 = await vmQuery("getEndTs", [roomHex]);
+      const endTs = Number(bytesToBigIntBE(b64ToBytes(endTsB64)));
+      els.endTs.textContent = String(endTs);
+
+      const potB64 = await vmQuery("getPot", [roomHex]);
+      const potWei = bytesToBigIntBE(b64ToBytes(potB64));
+      els.pot.textContent = potWei.toString();
+
+      const lastPlayerB64 = await vmQuery("getLastPlayer", [roomHex]);
+      els.lastPlayer.textContent = addrDisplayFromReturnData(lastPlayerB64);
+
+      const minEntryB64 = await vmQuery("getMinEntry", [roomHex]);
+      els.minEntry.textContent = bytesToBigIntBE(b64ToBytes(minEntryB64)).toString();
+
+      // Estimate duration for visuals
+      const now = Math.floor(Date.now()/1000);
+      const left = Math.max(0, endTs - now);
+
+      if (lastEndTs === null || endTs > lastEndTs + 2){
+        if (left > 5){
+          approxRoundLen = Math.max(20, Math.min(3600, left));
+        }
+      }
+      lastEndTs = endTs;
+
+      const ratio = approxRoundLen > 0 ? Math.max(0, Math.min(1, left / approxRoundLen)) : 0;
+      setRing(left, ratio);
+
+      // Claims list
+      const txUrl = `${apiBase}/accounts/${sc}/transactions?size=50`;
+      const txRes = await fetch(txUrl);
+      if(!txRes.ok){
+        throw new Error(`Tx scan failed: HTTP ${txRes.status}\n${await txRes.text()}`);
+      }
+      const txs = await txRes.json();
+
+      const claims = [];
+      for(const t of (txs || [])){
+        if ((t?.function || "") === "claim"){
+          claims.push({
+            when: t?.timestamp ? new Date(t.timestamp*1000).toLocaleString() : "—",
+            sender: t?.sender || "—",
+            hash: t?.txHash || t?.hash || "—"
+          });
+        }
+      }
+
+      els.claimsBody.innerHTML = "";
+      if(claims.length === 0){
+        els.claimsBody.innerHTML = `<tr><td colspan="3" class="tiny">No claim tx found in recent scan.</td></tr>`;
+      } else {
+        for(const c of claims){
+          const txLink = `https://devnet-explorer.multiversx.com/transactions/${c.hash}`;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${c.when}</td>
+            <td class="mono">${c.sender}</td>
+            <td><a class="link" href="${txLink}" target="_blank" rel="noopener">view</a></td>
+          `;
+          els.claimsBody.appendChild(tr);
+        }
+      }
+
+      setStatus("ok", "✅ Refreshed. Now click Play.");
+    } catch (e){
+      console.error(e);
+      setStatus("bad", "❌ " + (e?.message || String(e)));
+    }
+  }
+
+  function start(){
+    stop();
+    const sec = Math.max(2, Number(els.refreshSec.value || 5));
+    refreshAll();
+    timer = setInterval(refreshAll, sec*1000);
+    setStatus("warn", `Live refresh started (${sec}s).`);
+  }
+
+  function stop(){
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+
+  // Smooth local ticking between refreshes
+  setInterval(() => {
+    const endTs = Number(els.endTs.textContent);
+    if(!Number.isFinite(endTs) || endTs <= 0) return;
+    const now = Math.floor(Date.now()/1000);
+    const left = Math.max(0, endTs - now);
+    const ratio = approxRoundLen > 0 ? Math.max(0, Math.min(1, left / approxRoundLen)) : 0;
+    setRing(left, ratio);
+  }, 100);
+
+  // Theme persistence
+  const saved = localStorage.getItem("lp_theme") || "modern";
+  els.themeSel.value = saved;
+  applyTheme(saved, true);
+  els.themeSel.addEventListener("change", () => applyTheme(els.themeSel.value));
+
+  els.btnOnce.addEventListener("click", refreshAll);
+  els.btnStart.addEventListener("click", start);
+  els.btnStop.addEventListener("click", () => { stop(); setStatus("warn", "Stopped."); });
+
+  setStatus("warn", "Ready. Click “Refresh once”.");
+})();
+</script>
+</body>
+</html>
